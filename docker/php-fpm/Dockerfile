@@ -3,7 +3,7 @@ ARG uid
 
 # Pinned by digest rather than a floating `8.5-fpm-alpine` tag.
 # Re-pin deliberately when bumping PHP or Alpine.
-FROM php:8.5-fpm-alpine@sha256:fa01fb1645cd0fc566a5f146b099adace33b906571f972f71f2182a7c12d1cd7 AS base
+FROM php:8.5.14-fpm-alpine@sha256:62255a05502384823e12c0bc74adf9b02c18b697c0a3d0d769f649cb2630b3c9 AS base
 
 # Arguments defined in docker-compose.yml
 ARG user

@@ -103,3 +103,26 @@ test('task comment global search query count does not grow with the number of co
 
     expect($queriesForSixComments)->toBe($queriesForOneComment);
 });
+
+test('global search only returns task comments on tasks the user may view', function () {
+    $user = User::factory()->create();
+    grantPermission($user, 'search');
+    grantPermission($user, 'tasks.view.responsible');
+    $this->actingAs($user);
+
+    $ownTask = Task::factory()->create(['employee_id' => $user->employee_id]);
+    $visibleComment = TaskComment::factory()->for($ownTask)->create(['comment' => 'Zisterne eigene Aufgabe']);
+    TaskComment::factory()->create(['comment' => 'Zisterne fremde Aufgabe']);
+    TaskComment::factory()->for(Task::factory()->create(['private' => true]))->create(['comment' => 'Zisterne private Aufgabe']);
+
+    expect(taskCommentIdsInGlobalSearch('Zisterne'))->toBe([$visibleComment->id]);
+});
+
+test('global search hides task comments on other people\'s private tasks', function () {
+    $this->actingAs(searchingUserWhoSeesAllTasks());
+
+    $publicComment = TaskComment::factory()->create(['comment' => 'Zisterne öffentlich']);
+    TaskComment::factory()->for(Task::factory()->create(['private' => true]))->create(['comment' => 'Zisterne privat']);
+
+    expect(taskCommentIdsInGlobalSearch('Zisterne'))->toBe([$publicComment->id]);
+});

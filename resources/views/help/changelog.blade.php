@@ -18,6 +18,14 @@
 
         <div class="mt-2 mt-md-4">
     @markdown
+    ### v0.7.1-2ffe622 (20.12.2026)
+    * Die globale Suche ist wieder deutlich schneller. Seit dem letzten großen Update wurden bei jeder Suche alle
+      Aufgabenkommentare geladen und einzeln geprüft, wodurch eine Suche mehrere Sekunden dauern konnte. Kommentare
+      werden nun anhand von Text, Aufgabe, Projekt und Verfasser gefunden.
+    * Der Pflegeurlaub wird in der Abrechnungsauswertung nun oberhalb der Privatkilometer angezeigt.
+    @endmarkdown
+
+    @markdown
     ### v0.7.0-47f73b7 (12.11.2026)
     * Neu: Pflegeurlaub. In den allgemeinen Einstellungen kann im Bereich Urlaub eine Pflegeurlaubsleistung gewählt
       werden. Pflegeurlaub zählt wie Urlaub nicht zu den geleisteten Stunden und wird in der Abrechnungsauswertung

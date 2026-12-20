@@ -44,6 +44,7 @@ class FinanceRecord extends Model implements FiltersGlobalSearch
     public static function filterGlobalSearch(string $query, ?int $latestQuantity = null) : Collection
     {
         return FinanceRecord::filterSearch($query)
+            ->with('financeGroup')
             ->when($latestQuantity && $latestQuantity > 0, function ($query) use ($latestQuantity) {
                 return $query->latest('updated_at')->limit($latestQuantity);
             })

@@ -3,7 +3,7 @@
 return [
     'major' => 0,
     'minor' => 7,
-    'patch' => 0,
+    'patch' => 1,
     'prerelease' => 'beta',
-    'commit' => '47f73b7',
+    'commit' => '2ffe622',
 ];

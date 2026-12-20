@@ -45,14 +45,12 @@ class TaskComment extends Model implements HasMedia, FiltersGlobalSearch
     public static function filterGlobalSearch(string $query, ?int $latestQuantity = null) : Collection
     {
         return TaskComment::filterSearch($query)
-            ->with(['task.project', 'task.responsibleEmployee', 'task.involvedEmployees', 'employee.person'])
+            ->whereHas('task', fn ($taskQuery) => $taskQuery->filterPermissions())
+            ->with(['task.project', 'employee.person'])
             ->when($latestQuantity && $latestQuantity > 0, function ($query) use ($latestQuantity) {
                 return $query->latest('updated_at')->limit($latestQuantity);
             })
             ->get()
-            ->filter(function ($taskComment) {
-                return Auth::user()->can('view', $taskComment);
-            })
             ->map(function(TaskComment $taskComment) {
                 return new GlobalSearchResult(
                     TaskComment::class,

@@ -26,7 +26,13 @@ class TaskComment extends Model implements HasMedia, FiltersGlobalSearch
         'comment', 'task_id', 'employee_id',
     ];
 
-    protected $filterFields = [];
+    protected $filterFields = [
+        'comment',
+        'task.name',
+        'task.project.name',
+        'employee.person.first_name',
+        'employee.person.last_name',
+    ];
 
     protected $filterKeys = [];
 
@@ -39,8 +45,7 @@ class TaskComment extends Model implements HasMedia, FiltersGlobalSearch
     public static function filterGlobalSearch(string $query, ?int $latestQuantity = null) : Collection
     {
         return TaskComment::filterSearch($query)
-            ->with('task.project')
-            ->with('employee.person')
+            ->with(['task.project', 'task.responsibleEmployee', 'task.involvedEmployees', 'employee.person'])
             ->when($latestQuantity && $latestQuantity > 0, function ($query) use ($latestQuantity) {
                 return $query->latest('updated_at')->limit($latestQuantity);
             })

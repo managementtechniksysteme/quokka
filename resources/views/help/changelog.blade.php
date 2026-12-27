@@ -18,6 +18,17 @@
 
         <div class="mt-2 mt-md-4">
     @markdown
+    ### v0.7.2-4e8849d (27.12.2026)
+    * In den Listen der Service-, Regie-, Bautages- und Prüfberichte wird nun angezeigt, wann die Anfrage zur
+      Unterschrift gesendet wurde. Ist keine Anfrage offen, wird das Erstellungsdatum angezeigt. Das Datum der
+      Leistung bzw. Prüfung ist weiterhin auf der Detailseite zu finden.
+    * Ein Fehler wurde behoben, durch den im Fahrtenbuch nach dem Entfernen einer Fahrt die vorgeschlagenen Start
+      Kilometer nicht zurückgesetzt wurden.
+    * Ein Fehler wurde behoben, durch den in der Abrechnung und im Fahrtenbuch neue Einträge verloren gehen konnten,
+      wenn vor dem Speichern ein anderer neuer Eintrag entfernt wurde und der Server einen Eintrag ablehnte.
+    @endmarkdown
+
+    @markdown
     ### v0.7.1-2ffe622 (20.12.2026)
     * Die globale Suche ist wieder deutlich schneller. Seit dem letzten großen Update wurden bei jeder Suche alle
       Aufgabenkommentare geladen und einzeln geprüft, wodurch eine Suche mehrere Sekunden dauern konnte. Kommentare

@@ -672,6 +672,9 @@
                 return_trip: false,
 
                 logbook: [],
+                // booked kilometres by vehicle id, for vehicles whose latest trip
+                // was deleted since the page was loaded
+                booked_kilometres: {},
                 pageOfItems: [],
 
                 placesList: this.places,
@@ -1006,6 +1009,12 @@
                     _method: 'DELETE'
                 })
                 .then(() => {
+                    let vehicle = this.getVehicle(logbook.vehicle_id);
+
+                    if(vehicle) {
+                        this.booked_kilometres[vehicle.id] = this.getBookedKilometres(vehicle);
+                    }
+
                     this.logbook = this.removeFromArray(this.logbook, logbook);
                 })
                 .catch(error => {
@@ -1035,7 +1044,8 @@
             },
 
             removeFromArray(logbook, value) {
-                return logbook.filter(book => book.id !== value.id);
+                // compared by identity: rows that aren't saved yet all share the id null
+                return logbook.filter(book => book !== value);
             },
 
             sortArrayByDateVehicleStartKilometres(logbook) {
@@ -1294,11 +1304,15 @@
                     return;
                 }
 
+                let previousStartKilometres = this.getBookedStartKilometres(this.vehicle);
+
                 if(logbook.action !== 'destroy') {
                     logbook.action_old = logbook.action;
                 }
 
                 logbook.action = 'destroy';
+
+                this.refreshPrefilledStartKilometres(previousStartKilometres);
             },
 
             restoreLogbook(logbook) {
@@ -1306,7 +1320,11 @@
                     return;
                 }
 
+                let previousStartKilometres = this.getBookedStartKilometres(this.vehicle);
+
                 logbook.action = logbook.action_old ? logbook.action_old : null;
+
+                this.refreshPrefilledStartKilometres(previousStartKilometres);
             },
 
             canRemoveLogbook(employee, logbook) {
@@ -1441,9 +1459,7 @@
                 let vehicle = this.getVehicle(draft.vehicle_id);
 
                 if(vehicle && !startKilometres && !endKilometres && !drivenKilometres) {
-                    let bookedStart = vehicle.current_kilometres ? vehicle.current_kilometres : null;
-                    let highestEnd = this.getHighestVehicleEndKilometres(vehicle);
-                    draft.start_kilometres = (highestEnd && highestEnd > bookedStart) ? highestEnd : bookedStart;
+                    draft.start_kilometres = this.getBookedStartKilometres(vehicle);
                 }
                 else if(startKilometres && endKilometres && !drivenKilometres) {
                     draft.driven_kilometres = endKilometres - startKilometres;
@@ -2054,7 +2070,7 @@
             },
 
             getVehicleLogbook(vehicle) {
-                return this.logbook.filter(book => book.vehicle_id === vehicle.id);
+                return this.logbook.filter(book => book.vehicle_id === vehicle.id && book.action !== 'destroy');
             },
 
             getEmployeeName(employeeId) {
@@ -2126,13 +2142,51 @@
                 }
             },
 
-            autofillStartKilometresFromBooked(logbook = null, vehicle) {
-                let startKilometres = vehicle.current_kilometres ? vehicle.current_kilometres : null;
-                let highestVehicleEndKilometres = this.getHighestVehicleEndKilometres(vehicle);
-
-                if(highestVehicleEndKilometres && highestVehicleEndKilometres > startKilometres) {
-                    startKilometres = highestVehicleEndKilometres
+            getBookedStartKilometres(vehicle) {
+                if(!vehicle) {
+                    return null;
                 }
+
+                let bookedKilometres = this.getBookedKilometres(vehicle);
+                let highestEndKilometres = this.getHighestVehicleEndKilometres(vehicle);
+
+                return highestEndKilometres && highestEndKilometres > bookedKilometres ?
+                    highestEndKilometres :
+                    bookedKilometres;
+            },
+
+            // The vehicle's booked kilometres come from the server and still include
+            // saved trips that are being deleted here. Without its latest trip the
+            // vehicle is back at the kilometres that trip started at.
+            getBookedKilometres(vehicle) {
+                let bookedKilometres = this.booked_kilometres[vehicle.id] ?? vehicle.current_kilometres;
+
+                this.logbook
+                    .filter(book => book.vehicle_id === vehicle.id && book.action === 'destroy' && book.id !== null)
+                    .sort((a, b) => b.end_kilometres - a.end_kilometres)
+                    .forEach(book => {
+                        if(book.end_kilometres === bookedKilometres) {
+                            bookedKilometres = book.start_kilometres;
+                        }
+                    });
+
+                return bookedKilometres ? bookedKilometres : null;
+            },
+
+            // Removing or restoring a row changes the kilometres the next trip
+            // starts at. Only touches the create form while it still holds the
+            // previous prefill, never something the user typed.
+            refreshPrefilledStartKilometres(previousStartKilometres) {
+                if(!this.vehicle || this.end_kilometres || this.driven_kilometres ||
+                    Number(this.start_kilometres) !== Number(previousStartKilometres)) {
+                    return;
+                }
+
+                this.autofillStartKilometresFromBooked(null, this.vehicle);
+            },
+
+            autofillStartKilometresFromBooked(logbook = null, vehicle) {
+                let startKilometres = this.getBookedStartKilometres(vehicle);
 
                 if(logbook === null) {
                     this.start_kilometres = startKilometres;

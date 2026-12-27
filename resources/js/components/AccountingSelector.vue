@@ -999,7 +999,8 @@
             },
 
             removeFromArray(accounting, value) {
-                return accounting.filter(accounting => accounting.id !== value.id);
+                // compared by identity: rows that aren't saved yet all share the id null
+                return accounting.filter(accounting => accounting !== value);
             },
 
             sortArrayByDateTime(accounting) {

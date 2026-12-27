@@ -8,7 +8,7 @@
     <div class="q-row__main">
         <div class="q-row__title text-truncate">Anlage {{ $inspectionReport->equipment_identifier }}</div>
 
-        {{-- Desktop: status + project + date + technician, unchanged. --}}
+        {{-- Desktop: status + project + sent/creation date + technician. --}}
         <div class="q-meta d-none d-md-flex">
             <span class="q-status q-status--{{ $inspectionReport->status }}">{{ $inspectionReport->status_label }}</span>
 
@@ -20,8 +20,13 @@
             @endunless
 
             <span class="q-chip">
-                <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#calendar"></use></svg>
-                {{ $inspectionReport->inspected_on }}
+                @if($inspectionReport->isNew() && $inspectionReport->signatureRequest)
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#send"></use></svg>
+                    {{ $inspectionReport->signatureRequest->created_at }}
+                @else
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#plus"></use></svg>
+                    {{ $inspectionReport->created_at }}
+                @endif
             </span>
 
             <span class="q-chip">
@@ -46,8 +51,13 @@
             <div class="q-meta">
                 <span class="q-status q-status--{{ $inspectionReport->status }}">{{ $inspectionReport->status_label }}</span>
                 <span class="q-chip">
-                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#calendar"></use></svg>
-                    {{ $inspectionReport->inspected_on }}
+                    @if($inspectionReport->isNew() && $inspectionReport->signatureRequest)
+                        <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#send"></use></svg>
+                        {{ $inspectionReport->signatureRequest->created_at }}
+                    @else
+                        <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#plus"></use></svg>
+                        {{ $inspectionReport->created_at }}
+                    @endif
                 </span>
             </div>
         </div>

@@ -15,13 +15,18 @@
             @endunless
         </div>
 
-        {{-- Desktop: status + date + technician + hours, unchanged. --}}
+        {{-- Desktop: status + sent/creation date + technician + hours. --}}
         <div class="q-meta d-none d-md-flex">
             <span class="q-status q-status--{{ $additionsReport->status }}">{{ $additionsReport->status_label }}</span>
 
             <span class="q-chip">
-                <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#calendar"></use></svg>
-                {{ $additionsReport->services_provided_on }}
+                @if($additionsReport->isNew() && $additionsReport->signatureRequest)
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#send"></use></svg>
+                    {{ $additionsReport->signatureRequest->created_at }}
+                @else
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#plus"></use></svg>
+                    {{ $additionsReport->created_at }}
+                @endif
             </span>
 
             <span class="q-chip">
@@ -40,8 +45,13 @@
             <span class="q-status q-status--{{ $additionsReport->status }}">{{ $additionsReport->status_label }}</span>
 
             <span class="q-chip">
-                <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#calendar"></use></svg>
-                {{ $additionsReport->services_provided_on }}
+                @if($additionsReport->isNew() && $additionsReport->signatureRequest)
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#send"></use></svg>
+                    {{ $additionsReport->signatureRequest->created_at }}
+                @else
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#plus"></use></svg>
+                    {{ $additionsReport->created_at }}
+                @endif
             </span>
 
             <span class="q-chip">

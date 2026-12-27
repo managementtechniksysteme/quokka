@@ -65,6 +65,7 @@ class InspectionReportController extends Controller
             ->with('project')
             ->with('employee.person')
             ->with('activities.causer')
+            ->with('signatureRequest')
             ->paginate(Auth::user()->settings->list_pagination_size)
             ->appends($request->except('page'));
 

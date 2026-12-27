@@ -15,15 +15,18 @@
             @endunless
         </div>
 
-        {{-- Desktop: status + date(-range) + technician + hours + km, unchanged. --}}
+        {{-- Desktop: status + sent/creation date + technician + hours + km. --}}
         <div class="q-meta d-none d-md-flex">
             <span class="q-status q-status--{{ $serviceReport->status }}">{{ $serviceReport->status_label }}</span>
 
             <span class="q-chip">
-                <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#calendar"></use></svg>
-                {{ \Carbon\Carbon::parse($serviceReport->services_min_provided_on)->format('d.m.Y') }}@if(\Carbon\Carbon::parse($serviceReport->services_min_provided_on)->ne(\Carbon\Carbon::parse($serviceReport->services_max_provided_on)))
-                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#arrow-right"></use></svg>
-                    {{ \Carbon\Carbon::parse($serviceReport->services_max_provided_on)->format('d.m.Y') }}@endif
+                @if($serviceReport->isNew() && $serviceReport->signatureRequest)
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#send"></use></svg>
+                    {{ $serviceReport->signatureRequest->created_at }}
+                @else
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#plus"></use></svg>
+                    {{ $serviceReport->created_at }}
+                @endif
             </span>
 
             <span class="q-chip">
@@ -45,19 +48,18 @@
         </div>
 
         {{-- Mobile: technician/"who" chip drops (same pattern as task/
-             person/memo). Date also drops the "→ end date" range extension
-             here specifically (2026-07-21, user: "three chip rows is a bit
-             much" on a real device) — the two-date-plus-arrow chip was wide
-             enough to push status+date+hours+km past one line unpredictably
-             (flex-wrap fills greedily, so it can strand a single chip on
-             its own line rather than balancing); a single start date is
-             enough to orient at a glance, full range is one tap away. --}}
+             person/memo). --}}
         <div class="q-meta d-md-none">
             <span class="q-status q-status--{{ $serviceReport->status }}">{{ $serviceReport->status_label }}</span>
 
             <span class="q-chip">
-                <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#calendar"></use></svg>
-                {{ \Carbon\Carbon::parse($serviceReport->services_min_provided_on)->format('d.m.Y') }}
+                @if($serviceReport->isNew() && $serviceReport->signatureRequest)
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#send"></use></svg>
+                    {{ $serviceReport->signatureRequest->created_at }}
+                @else
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#plus"></use></svg>
+                    {{ $serviceReport->created_at }}
+                @endif
             </span>
 
             <span class="q-chip">

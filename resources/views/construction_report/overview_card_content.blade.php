@@ -15,13 +15,18 @@
             @endunless
         </div>
 
-        {{-- Desktop: status + date + technician, unchanged. --}}
+        {{-- Desktop: status + sent/creation date + technician. --}}
         <div class="q-meta d-none d-md-flex">
             <span class="q-status q-status--{{ $constructionReport->status }}">{{ $constructionReport->status_label }}</span>
 
             <span class="q-chip">
-                <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#calendar"></use></svg>
-                {{ $constructionReport->services_provided_on }}
+                @if($constructionReport->isNew() && $constructionReport->signatureRequest)
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#send"></use></svg>
+                    {{ $constructionReport->signatureRequest->created_at }}
+                @else
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#plus"></use></svg>
+                    {{ $constructionReport->created_at }}
+                @endif
             </span>
 
             <span class="q-chip">
@@ -35,8 +40,13 @@
             <span class="q-status q-status--{{ $constructionReport->status }}">{{ $constructionReport->status_label }}</span>
 
             <span class="q-chip">
-                <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#calendar"></use></svg>
-                {{ $constructionReport->services_provided_on }}
+                @if($constructionReport->isNew() && $constructionReport->signatureRequest)
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#send"></use></svg>
+                    {{ $constructionReport->signatureRequest->created_at }}
+                @else
+                    <svg class="icon-bs icon-12"><use href="{{ asset('svg/bootstrap-icons.svg') }}#plus"></use></svg>
+                    {{ $constructionReport->created_at }}
+                @endif
             </span>
         </div>
     </div>

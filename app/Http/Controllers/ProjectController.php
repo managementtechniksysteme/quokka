@@ -263,8 +263,7 @@ class ProjectController extends Controller
                     ->filterSearch($request->search)
                     ->order($request->sort)
                     ->with('employee.person')
-                    ->withMin('services', 'provided_on')
-                    ->withMax('services', 'provided_on')
+                    ->with('signatureRequest')
                     ->withSum('services', 'hours')
                     ->withSum('services', 'kilometres')
                     ->paginate(Auth::user()->settings->list_pagination_size)
@@ -287,6 +286,7 @@ class ProjectController extends Controller
                     ->filterSearch($request->search)
                     ->order($request->sort)
                     ->with('employee.person')
+                    ->with('signatureRequest')
                     ->paginate(Auth::user()->settings->list_pagination_size)
                     ->appends($request->except('page'));
 
@@ -307,6 +307,7 @@ class ProjectController extends Controller
                     ->filterSearch($request->search)
                     ->order($request->sort)
                     ->with('employee.person')
+                    ->with('signatureRequest')
                     ->paginate(Auth::user()->settings->list_pagination_size)
                     ->appends($request->except('page'));
 
@@ -327,6 +328,7 @@ class ProjectController extends Controller
                     ->filterSearch($request->search)
                     ->order($request->sort)
                     ->with('employee.person')
+                    ->with('signatureRequest')
                     ->paginate(Auth::user()->settings->list_pagination_size)
                     ->appends($request->except('page'));
 
@@ -347,6 +349,7 @@ class ProjectController extends Controller
                     ->filterSearch($request->search)
                     ->order($request->sort)
                     ->with('employee.person')
+                    ->with('signatureRequest')
                     ->paginate(Auth::user()->settings->list_pagination_size)
                     ->appends($request->except('page'));
 
